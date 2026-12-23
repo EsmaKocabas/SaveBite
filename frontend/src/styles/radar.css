@@ -1,0 +1,1224 @@
+/* ========================================
+   SKT RADARI PAGE
+======================================== */
+
+.radar-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+}
+
+/* ========================================
+   RADAR HEADER
+======================================== */
+
+.radar-header p {
+    margin: 0;
+    color: #68766d;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* ========================================
+   RADAR STATS
+======================================== */
+
+.radar-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.radar-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+    background-color: #ffffff;
+    border: 1px solid #e0e6df;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(36, 92, 70, 0.04);
+}
+
+.radar-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+}
+
+.radar-stat-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.radar-stat-content h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #59675f;
+}
+
+.radar-stat-content strong {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.radar-stat-content p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #68766d;
+}
+
+/* Süresi geçmiş */
+
+.radar-stat-card.expired .radar-stat-icon {
+    background-color: #edf0f2;
+    color: #727b85;
+}
+
+.radar-stat-card.expired strong {
+    color: #727b85;
+}
+
+/* Acil tüketilmeli */
+
+.radar-stat-card.urgent .radar-stat-icon {
+    background-color: #fceae7;
+    color: #dc2626;
+}
+
+.radar-stat-card.urgent strong {
+    color: #dc2626;
+}
+
+/* SKT yaklaşıyor */
+
+.radar-stat-card.warning .radar-stat-icon {
+    background-color: #fff0dc;
+    color: #c88932;
+}
+
+.radar-stat-card.warning strong {
+    color: #c88932;
+}
+
+/* Taze ürünler */
+
+.radar-stat-card.fresh .radar-stat-icon {
+    background-color: #e6eee3;
+    color: #438267;
+}
+
+.radar-stat-card.fresh strong {
+    color: #438267;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 1100px) {
+
+    .radar-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .radar-stats {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .radar-stat-card {
+        padding: 18px;
+    }
+
+    .radar-page {
+        gap: 18px;
+    }
+
+}
+
+
+/* ========================================
+   RADAR PRODUCT LIST
+======================================== */
+
+.radar-product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Ürün grupları */
+
+.radar-group {
+    padding: 24px;
+    background-color: #ffffff;
+    border: 1px solid #e0e6df;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(36, 92, 70, 0.04);
+}
+
+/* Grup renkleri */
+
+.radar-group.expired {
+    --radar-group-color: #727b85;
+    --radar-group-bg: #edf0f2;
+}
+
+.radar-group.urgent {
+    --radar-group-color: #dc2626;
+    --radar-group-bg: #fceae7;
+}
+
+.radar-group.warning {
+    --radar-group-color: #c88932;
+    --radar-group-bg: #fff0dc;
+}
+
+.radar-group.fresh {
+    --radar-group-color: #438267;
+    --radar-group-bg: #e6eee3;
+}
+
+/* Grup başlığı */
+
+.radar-group-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.radar-group-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background-color: var(--radar-group-bg);
+    color: var(--radar-group-color);
+}
+
+.radar-group-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.radar-group-info h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--radar-group-color);
+}
+
+.radar-group-info p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #68766d;
+}
+
+.radar-group-count {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background-color: var(--radar-group-bg);
+    color: var(--radar-group-color);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Grup içerisindeki ürünler */
+
+.radar-group-products {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* Geçici ürün kartları */
+
+.radar-product-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 130px;
+    padding: 20px;
+    border: 1px solid #e0e6df;
+    border-radius: 12px;
+    background-color: #f8f9f6;
+    text-align: center;
+}
+
+.radar-product-preview svg {
+    color: var(--radar-group-color);
+}
+
+.radar-product-preview h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #203c30;
+    overflow-wrap: anywhere;
+}
+
+.radar-product-preview p {
+    margin: 0;
+    font-size: 13px;
+    color: #68766d;
+}
+
+/* Boş ürün grupları */
+
+.radar-group-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 30px 16px;
+    border: 1px dashed #dce3da;
+    border-radius: 12px;
+    background-color: #f8f9f6;
+    color: #68766d;
+    text-align: center;
+}
+
+.radar-group-empty svg {
+    color: var(--radar-group-color);
+}
+
+.radar-group-empty p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* ========================================
+   RADAR PRODUCT LIST RESPONSIVE
+======================================== */
+
+@media (max-width: 1100px) {
+
+    .radar-group-products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .radar-group {
+        padding: 16px;
+    }
+
+    .radar-group-products {
+        grid-template-columns: 1fr;
+    }
+
+    .radar-group-header {
+        flex-wrap: wrap;
+    }
+
+    .radar-group-info {
+        min-width: 120px;
+    }
+
+    .radar-group-info h2 {
+        font-size: 16px;
+    }
+
+    .radar-group-count {
+        font-size: 12px;
+    }
+
+}
+
+
+/* ========================================
+   RADAR FILTERS
+======================================== */
+
+.radar-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #e0e6df;
+    border-radius: 16px;
+}
+
+.radar-filter-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Arama alanı */
+
+.radar-search {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #dce3da;
+    border-radius: 10px;
+    background-color: #f8f9f6;
+    color: #68766d;
+}
+
+.radar-search:focus-within {
+    border-color: #438267;
+}
+
+.radar-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    color: #203c30;
+}
+
+.radar-search input::placeholder {
+    color: #8b958d;
+}
+
+/* Sıralama alanı */
+
+.radar-sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #dce3da;
+    border-radius: 10px;
+    color: #59675f;
+    background-color: #ffffff;
+}
+
+.radar-sort select {
+    border: none;
+    outline: none;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    color: #203c30;
+    cursor: pointer;
+}
+
+/* Filtreleri temizleme */
+
+.radar-reset-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid #dce3da;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #59675f;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.radar-reset-button:hover {
+    background-color: #f4f6ef;
+}
+
+/* Durum filtreleri */
+
+.radar-status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.radar-filter-button {
+    padding: 10px 16px;
+    border: 1px solid #dce3da;
+    border-radius: 20px;
+    background-color: #ffffff;
+    color: #59675f;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.radar-filter-button:hover {
+    background-color: #f4f6ef;
+}
+
+.radar-filter-button.all.active {
+    background-color: #245c46;
+    border-color: #245c46;
+    color: #ffffff;
+}
+
+.radar-filter-button.expired.active {
+    background-color: #edf0f2;
+    border-color: #727b85;
+    color: #727b85;
+}
+
+.radar-filter-button.urgent.active {
+    background-color: #fceae7;
+    border-color: #dc2626;
+    color: #dc2626;
+}
+
+.radar-filter-button.warning.active {
+    background-color: #fff0dc;
+    border-color: #c88932;
+    color: #a96519;
+}
+
+.radar-filter-button.fresh.active {
+    background-color: #e6eee3;
+    border-color: #438267;
+    color: #438267;
+}
+
+/* Sonuç sayısı */
+
+.radar-result-count {
+    font-size: 14px;
+    color: #68766d;
+}
+
+.radar-result-count strong {
+    color: #245c46;
+    font-weight: 600;
+}
+
+/* Ürün bulunamadığında */
+
+.radar-no-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 240px;
+    padding: 32px 20px;
+    background-color: #ffffff;
+    border: 1px solid #e0e6df;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.radar-no-results svg {
+    color: #8b958d;
+}
+
+.radar-no-results h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #203c30;
+}
+
+.radar-no-results p {
+    margin: 0;
+    font-size: 14px;
+    color: #68766d;
+}
+
+/* Klavye erişilebilirliği */
+
+.radar-sort:focus-within,
+.radar-filter-button:focus-visible,
+.radar-reset-button:focus-visible {
+    outline: 2px solid #438267;
+    outline-offset: 2px;
+}
+
+/* ========================================
+   RADAR FILTERS RESPONSIVE
+======================================== */
+
+@media (max-width: 900px) {
+
+    .radar-filter-top {
+        flex-wrap: wrap;
+    }
+
+    .radar-search {
+        flex-basis: 100%;
+    }
+
+    .radar-sort {
+        flex: 1;
+    }
+
+    .radar-sort select {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .radar-filters {
+        padding: 14px;
+    }
+
+    .radar-filter-button {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .radar-status-filters {
+        gap: 8px;
+    }
+
+}
+
+
+/* ========================================
+   RADAR PRODUCT CARD
+======================================== */
+
+.radar-product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    background-color: #ffffff;
+    border: 1px solid #e0e6df;
+    border-radius: 14px;
+    transition:
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.radar-product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(36, 92, 70, 0.08);
+}
+
+/* ========================================
+   CARD STATUS COLORS
+======================================== */
+
+.radar-product-card.expired {
+    --radar-card-color: #727b85;
+    --radar-card-bg: #edf0f2;
+}
+
+.radar-product-card.urgent {
+    --radar-card-color: #dc2626;
+    --radar-card-bg: #fceae7;
+}
+
+.radar-product-card.warning {
+    --radar-card-color: #a96519;
+    --radar-card-bg: #fff0dc;
+}
+
+.radar-product-card.fresh {
+    --radar-card-color: #438267;
+    --radar-card-bg: #e6eee3;
+}
+
+/* ========================================
+   PRODUCT IMAGE
+======================================== */
+
+.radar-card-image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    overflow: hidden;
+    background-color: #f0f3ec;
+}
+
+.radar-card-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.radar-card-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: #e6eee3;
+    color: #438267;
+}
+
+/* Durum etiketi */
+
+.radar-card-status {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background-color: var(--radar-card-bg);
+    color: var(--radar-card-color);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ========================================
+   PRODUCT CONTENT
+======================================== */
+
+.radar-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 12px;
+    padding: 18px;
+}
+
+.radar-card-content h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #203c30;
+    overflow-wrap: anywhere;
+}
+
+.radar-card-category {
+    margin: 0;
+    font-size: 13px;
+    color: #68766d;
+    line-height: 1.5;
+}
+
+.radar-card-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #e8ede5;
+}
+
+/* ========================================
+   EXPIRY DATE
+======================================== */
+
+.radar-card-expiry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #68766d;
+}
+
+.radar-card-expiry svg {
+    flex-shrink: 0;
+}
+
+.radar-card-expiry>div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.radar-card-expiry span {
+    font-size: 11px;
+    color: #68766d;
+}
+
+.radar-card-expiry strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: #203c30;
+}
+
+/* ========================================
+   REMAINING DAYS
+======================================== */
+
+.radar-card-remaining {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding: 12px;
+    border-radius: 9px;
+    background-color: var(--radar-card-bg);
+    color: var(--radar-card-color);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.radar-card-remaining svg {
+    flex-shrink: 0;
+}
+
+/* ========================================
+   RESPONSIVE PRODUCT CARDS
+======================================== */
+
+@media (max-width: 600px) {
+
+    .radar-card-image-wrapper {
+        height: 150px;
+    }
+
+    .radar-card-content {
+        padding: 14px;
+    }
+
+    .radar-card-content h3 {
+        font-size: 16px;
+    }
+
+}
+
+
+/* ========================================
+   RADAR PRODUCT CARD ACTIONS
+======================================== */
+
+.radar-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 14px;
+    margin-top: 2px;
+    border-top: 1px solid #e8ede5;
+}
+
+/* Ortak buton özellikleri */
+
+.radar-action-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #dce3da;
+    border-radius: 8px;
+    background-color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Detay butonu */
+
+.radar-view-button {
+    flex: 1;
+    color: #245c46;
+}
+
+.radar-view-button:not(:disabled):hover {
+    background-color: #e6eee3;
+    border-color: #438267;
+}
+
+/* Düzenleme butonu */
+
+.radar-edit-button {
+    width: 38px;
+    padding: 0;
+    flex-shrink: 0;
+    color: #438267;
+}
+
+.radar-edit-button:not(:disabled):hover {
+    background-color: #e6eee3;
+    border-color: #438267;
+}
+
+/* Silme butonu */
+
+.radar-delete-button {
+    width: 38px;
+    padding: 0;
+    flex-shrink: 0;
+    border-color: #f0d6d6;
+    color: #dc2626;
+}
+
+.radar-delete-button:not(:disabled):hover {
+    background-color: #fceae7;
+    border-color: #dc2626;
+}
+
+/* Henüz bağlantısı yapılmamış butonlar */
+
+.radar-action-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+/* Klavye erişilebilirliği */
+
+.radar-action-button:focus-visible {
+    outline: 2px solid #438267;
+    outline-offset: 2px;
+}
+
+.radar-delete-button:focus-visible {
+    outline-color: #dc2626;
+}
+
+
+/* ========================================
+   RADAR PRODUCT DETAIL MODAL
+======================================== */
+
+.radar-detail-modal {
+    width: min(560px, calc(100% - 32px));
+    max-height: 90vh;
+    padding: 0;
+    margin: auto;
+    border: none;
+    border-radius: 20px;
+    background-color: #ffffff;
+    color: #203c30;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.radar-detail-modal::backdrop {
+    background-color: rgba(20, 35, 28, 0.5);
+}
+
+.radar-detail-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 26px;
+}
+
+/* ========================================
+   DETAIL STATUS COLORS
+======================================== */
+
+.radar-detail-modal.expired {
+    --detail-color: #727b85;
+    --detail-bg: #edf0f2;
+}
+
+.radar-detail-modal.urgent {
+    --detail-color: #dc2626;
+    --detail-bg: #fceae7;
+}
+
+.radar-detail-modal.warning {
+    --detail-color: #a96519;
+    --detail-bg: #fff0dc;
+}
+
+.radar-detail-modal.fresh {
+    --detail-color: #438267;
+    --detail-bg: #e6eee3;
+}
+
+/* ========================================
+   MODAL HEADER
+======================================== */
+
+.radar-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e8ede5;
+}
+
+.radar-detail-header h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    color: #203c30;
+}
+
+.radar-detail-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: #68766d;
+    cursor: pointer;
+}
+
+.radar-detail-close:hover {
+    background-color: #f0f3ec;
+}
+
+/* ========================================
+   PRODUCT INFORMATION
+======================================== */
+
+.radar-detail-product {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.radar-detail-image,
+.radar-detail-placeholder {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    border-radius: 14px;
+}
+
+.radar-detail-image {
+    object-fit: cover;
+}
+
+.radar-detail-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e6eee3;
+    color: #438267;
+}
+
+.radar-detail-product-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+}
+
+.radar-detail-product-info h3 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 600;
+    color: #203c30;
+    overflow-wrap: anywhere;
+}
+
+.radar-detail-product-info p {
+    margin: 0;
+    font-size: 14px;
+    color: #68766d;
+}
+
+.radar-detail-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background-color: var(--detail-bg);
+    color: var(--detail-color);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ========================================
+   DETAIL INFORMATION GRID
+======================================== */
+
+.radar-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.radar-detail-info-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 16px;
+    border: 1px solid #e0e6df;
+    border-radius: 12px;
+    background-color: #f7f9f5;
+}
+
+.radar-detail-info-card svg {
+    color: #438267;
+}
+
+.radar-detail-info-card span {
+    font-size: 12px;
+    color: #68766d;
+}
+
+.radar-detail-info-card strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: #203c30;
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   EXPIRY WARNING
+======================================== */
+
+.radar-detail-warning {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 12px;
+    background-color: var(--detail-bg);
+    color: var(--detail-color);
+}
+
+.radar-detail-warning-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.radar-detail-warning-title strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.radar-detail-warning p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ========================================
+   PRODUCT NOTES
+======================================== */
+
+.radar-detail-notes {
+    padding: 16px;
+    border: 1px solid #e0e6df;
+    border-radius: 12px;
+    background-color: #f7f9f5;
+}
+
+.radar-detail-notes-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: #438267;
+}
+
+.radar-detail-notes-title h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #203c30;
+}
+
+.radar-detail-notes p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #68766d;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   MODAL FOOTER
+======================================== */
+
+.radar-detail-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 16px;
+    border-top: 1px solid #e8ede5;
+}
+
+.radar-detail-footer-button {
+    min-width: 110px;
+    padding: 11px 20px;
+    border: 1px solid #dce3da;
+    border-radius: 9px;
+    background-color: #ffffff;
+    color: #245c46;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.radar-detail-footer-button:hover {
+    background-color: #e6eee3;
+}
+
+.radar-detail-modal button:focus-visible {
+    outline: 2px solid #438267;
+    outline-offset: 2px;
+}
+
+/* ========================================
+   RESPONSIVE DETAIL MODAL
+======================================== */
+
+@media (max-width: 600px) {
+
+    .radar-detail-inner {
+        padding: 18px;
+        gap: 18px;
+    }
+
+    .radar-detail-header h2 {
+        font-size: 19px;
+    }
+
+    .radar-detail-product {
+        gap: 12px;
+    }
+
+    .radar-detail-image,
+    .radar-detail-placeholder {
+        width: 76px;
+        height: 76px;
+    }
+
+    .radar-detail-product-info h3 {
+        font-size: 19px;
+    }
+
+    .radar-detail-info-card {
+        padding: 12px;
+    }
+
+    .radar-detail-footer-button {
+        width: 100%;
+    }
+
+}
