@@ -1,0 +1,320 @@
+/* ========================================
+   ANA SAYFA YERLEŞİMİ
+======================================== */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.main-layout {
+    flex: 1;
+    min-width: 0;
+    margin-left: var(--sidebar-width);
+}
+
+.main-content {
+    padding: 28px 32px;
+    width: 100%;
+}
+
+/* ========================================
+   SIDEBAR
+======================================== */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    background: var(--sidebar-background);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 20px 20px;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+/* Logo */
+
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 8px;
+    color: var(--primary);
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1.3px;
+    white-space: nowrap;
+}
+
+.logo-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--primary);
+    color: white;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Menü */
+
+.sidebar-menu {
+    margin-top: 48px;
+}
+
+.menu-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    padding: 0 13px;
+    margin-bottom: 14px;
+}
+
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 14px;
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.sidebar-link:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.sidebar-link.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.sidebar-link svg {
+    flex-shrink: 0;
+}
+
+/* Sidebar alt bölüm */
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 32px;
+}
+
+.sustainability-card {
+    position: relative;
+    overflow: hidden;
+    padding: 16px;
+    background: var(--primary-soft);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    margin-bottom: 18px;
+}
+
+.sustainability-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dce9d8;
+    color: var(--primary);
+    border-radius: 50%;
+    margin-bottom: 12px;
+}
+
+.sustainability-card h4 {
+    color: var(--primary);
+    font-size: 15px;
+    margin-bottom: 5px;
+    position: relative;
+    z-index: 1;
+}
+
+.sustainability-card p {
+    font-size: 14px;
+    max-width: 150px;
+    position: relative;
+    z-index: 1;
+}
+
+.decorative-leaf {
+    position: absolute;
+    right: -22px;
+    bottom: -12px;
+    color: var(--primary);
+    opacity: 0.09;
+    transform: rotate(-25deg);
+    pointer-events: none;
+}
+
+/* Çıkış butonu */
+
+.logout-button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    color: var(--text-secondary);
+    text-align: left;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.logout-button:hover {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+/* ========================================
+   HEADER
+======================================== */
+
+.main-header {
+    min-height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 32px;
+    background: var(--sidebar-background);
+    border-bottom: 1px solid var(--border);
+}
+
+.header-information h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.header-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.add-product-button {
+    white-space: nowrap;
+    min-height: 46px;
+}
+
+.user-avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    border: 1px solid #d4dfcf;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+/* ========================================
+   RESPONSIVE TASARIM
+======================================== */
+
+@media (max-width: 1024px) {
+    .main-content {
+        padding: 24px;
+    }
+
+    .main-header {
+        padding: 18px 24px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 72px;
+        padding: 20px 10px;
+    }
+
+    .sidebar-logo {
+        padding: 0;
+        justify-content: center;
+    }
+
+    .sidebar-logo span,
+    .sidebar-link span,
+    .menu-label,
+    .sustainability-card,
+    .logout-button span {
+        display: none;
+    }
+
+    .sidebar-link,
+    .logout-button {
+        justify-content: center;
+        padding: 15px 0;
+    }
+
+    .main-layout {
+        margin-left: 72px;
+    }
+
+    .main-header {
+        padding: 16px;
+    }
+
+    .header-information h1 {
+        font-size: 21px;
+    }
+
+    .header-date {
+        font-size: 12px;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .add-product-button {
+        padding: 10px;
+    }
+
+    .add-product-button span {
+        display: none;
+    }
+
+    .main-content {
+        padding: 16px;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+    }
+}
