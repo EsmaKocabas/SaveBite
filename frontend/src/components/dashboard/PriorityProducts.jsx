@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -20,12 +19,14 @@ import "../../styles/pantry.css";
 // Son tüketim tarihini biçimlendirme
 
 function formatExpiryDate(expiryDate) {
+
     return new Date(
         expiryDate + "T00:00:00"
     ).toLocaleDateString("tr-TR", {
         day: "numeric",
         month: "short"
     });
+
 }
 
 // Kalan gün sayısını hesaplama
@@ -33,6 +34,7 @@ function formatExpiryDate(expiryDate) {
 function getRemainingDays(expiryDate) {
 
     const today = new Date();
+
     today.setHours(0, 0, 0, 0);
 
     const expiry = new Date(
@@ -42,6 +44,7 @@ function getRemainingDays(expiryDate) {
     return Math.round(
         (expiry - today) / (1000 * 60 * 60 * 24)
     );
+
 }
 
 // Kalan gün metni
@@ -59,13 +62,20 @@ function getRemainingText(expiryDate) {
     }
 
     return `${days} gün kaldı`;
+
 }
 
 function PriorityProducts() {
 
     const navigate = useNavigate();
 
-    const { products, deleteProduct } = useProducts();
+    const {
+        products,
+        isLoading,
+        error,
+        refreshProducts,
+        deleteProduct
+    } = useProducts();
 
     const [selectedProduct, setSelectedProduct] =
         useState(null);
@@ -86,6 +96,7 @@ function PriorityProducts() {
                 status.type === "urgent" ||
                 status.type === "warning"
             );
+
         })
         .sort((a, b) =>
             new Date(a.expiryDate) -
@@ -100,27 +111,32 @@ function PriorityProducts() {
         setDeletingProduct(selectedProduct);
 
         setSelectedProduct(null);
+
     };
 
     // Silme işlemini onaylama
 
-    const handleConfirmDelete = (productId) => {
+    const handleConfirmDelete = async (productId) => {
 
-        deleteProduct(productId);
+        await deleteProduct(productId);
 
         setDeletingProduct(null);
+
     };
 
     return (
         <section className="priority-card">
 
             <div className="priority-header">
+
                 <div>
+
                     <h2>Öncelikli Tüketilecekler</h2>
 
                     <p>
                         Tarihi yaklaşan ürünleri önce değerlendir.
                     </p>
+
                 </div>
 
                 <button
@@ -131,17 +147,57 @@ function PriorityProducts() {
                     Tümünü gör
                     <ArrowRight size={20} />
                 </button>
+
             </div>
 
             <div className="priority-list">
 
-                {priorityProducts.map((product) => {
+                {/* Ürün yüklenme durumu */}
+
+                {isLoading && (
+
+                    <div
+                        className="product-api-state"
+                        role="status"
+                    >
+                        Ürünler yükleniyor...
+                    </div>
+
+                )}
+
+                {/* API hata durumu */}
+
+                {!isLoading && error && (
+
+                    <div
+                        className="product-api-error"
+                        role="alert"
+                    >
+
+                        <p>{error}</p>
+
+                        <button
+                            type="button"
+                            className="product-modal-submit"
+                            onClick={refreshProducts}
+                        >
+                            Tekrar Dene
+                        </button>
+
+                    </div>
+
+                )}
+
+                {/* Öncelikli ürün listesi */}
+
+                {!isLoading && !error && priorityProducts.map((product) => {
 
                     const status = getProductStatus(
                         product.expiryDate
                     );
 
                     return (
+
                         <button
                             type="button"
                             className="priority-product"
@@ -152,15 +208,19 @@ function PriorityProducts() {
                         >
 
                             {product.image ? (
+
                                 <img
                                     src={product.image}
                                     alt={product.name}
                                     className="priority-product-image"
                                 />
+
                             ) : (
+
                                 <div className="priority-product-placeholder">
                                     <Package size={28} />
                                 </div>
+
                             )}
 
                             <div className="priority-product-info">
@@ -178,11 +238,15 @@ function PriorityProducts() {
                             <div className="priority-product-date">
 
                                 <strong>
-                                    {formatExpiryDate(product.expiryDate)}
+                                    {formatExpiryDate(
+                                        product.expiryDate
+                                    )}
                                 </strong>
 
                                 <span>
-                                    {getRemainingText(product.expiryDate)}
+                                    {getRemainingText(
+                                        product.expiryDate
+                                    )}
                                 </span>
 
                             </div>
@@ -190,9 +254,11 @@ function PriorityProducts() {
                             <span
                                 className={`priority-status ${status.type}`}
                             >
+
                                 {status.type === "urgent"
                                     ? "Acil"
                                     : "Yaklaşıyor"}
+
                             </span>
 
                             <ChevronRight
@@ -201,34 +267,45 @@ function PriorityProducts() {
                             />
 
                         </button>
+
                     );
+
                 })}
 
                 {/* Öncelikli ürün bulunmadığında */}
 
-                {priorityProducts.length === 0 && (
-                    <div className="priority-empty">
+                {!isLoading &&
+                    !error &&
+                    priorityProducts.length === 0 && (
 
-                        <CheckCircle size={36} />
+                        <div className="priority-empty">
 
-                        <h3>Öncelikli ürün bulunmuyor</h3>
+                            <CheckCircle size={36} />
 
-                        <p>
-                            Şu anda son tüketim tarihi
-                            yaklaşan ürünün bulunmuyor.
-                        </p>
+                            <h3>
+                                Öncelikli ürün bulunmuyor
+                            </h3>
 
-                    </div>
-                )}
+                            <p>
+                                Şu anda son tüketim tarihi
+                                yaklaşan ürünün bulunmuyor.
+                            </p>
+
+                        </div>
+
+                    )}
 
             </div>
 
             {/* Ürün detay penceresi */}
 
             {selectedProduct && (
+
                 <div
                     className="priority-modal-overlay"
-                    onClick={() => setSelectedProduct(null)}
+                    onClick={() =>
+                        setSelectedProduct(null)
+                    }
                 >
 
                     <div
@@ -263,14 +340,18 @@ function PriorityProducts() {
                         <div className="priority-modal-product">
 
                             {selectedProduct.image ? (
+
                                 <img
                                     src={selectedProduct.image}
                                     alt={selectedProduct.name}
                                 />
+
                             ) : (
+
                                 <div className="priority-product-placeholder">
                                     <Package size={32} />
                                 </div>
+
                             )}
 
                             <div>
@@ -304,16 +385,6 @@ function PriorityProducts() {
 
                         </div>
 
-                        {selectedProduct.notes && (
-                            <div className="priority-modal-notes">
-
-                                <strong>Ürün Notları</strong>
-
-                                <p>{selectedProduct.notes}</p>
-
-                            </div>
-                        )}
-
                         <button
                             type="button"
                             className="priority-remove-button"
@@ -325,16 +396,21 @@ function PriorityProducts() {
                     </div>
 
                 </div>
+
             )}
 
             {/* Ürün silme ve onay penceresi */}
 
             {deletingProduct && (
+
                 <DeleteProductModal
                     product={deletingProduct}
-                    onClose={() => setDeletingProduct(null)}
+                    onClose={() =>
+                        setDeletingProduct(null)
+                    }
                     onConfirm={handleConfirmDelete}
                 />
+
             )}
 
         </section>

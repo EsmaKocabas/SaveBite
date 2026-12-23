@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -31,6 +30,9 @@ function ExpiryRadar() {
     // Ortak ürün yönetimi
 
     const {
+        isLoading,
+        error,
+        refreshProducts,
         addProduct,
         updateProduct,
         deleteProduct
@@ -42,10 +44,6 @@ function ExpiryRadar() {
         isAddModalOpen,
         closeAddModal
     } = useProductModal();
-
-    // Filtreleme state'i
-
-
 
     // ========================================
     // FİLTRELEME İŞLEMLERİ
@@ -69,9 +67,9 @@ function ExpiryRadar() {
     // Filtreleri birleştir
 
     const filters = {
-        search: search,
+        search,
         status: activeStatus,
-        sort: sort
+        sort
     };
 
     // Filtre değişikliklerini yönet
@@ -84,7 +82,9 @@ function ExpiryRadar() {
 
         if (updatedFilters.status !== activeStatus) {
 
-            const params = new URLSearchParams(searchParams);
+            const params = new URLSearchParams(
+                searchParams
+            );
 
             if (updatedFilters.status === "all") {
 
@@ -107,8 +107,6 @@ function ExpiryRadar() {
 
     };
 
-
-
     // Modal state'leri
 
     const [selectedProduct, setSelectedProduct] =
@@ -124,9 +122,9 @@ function ExpiryRadar() {
     // ÜRÜN EKLEME İŞLEMLERİ
     // ========================================
 
-    const handleAddProduct = (productData) => {
+    const handleAddProduct = async (productData) => {
 
-        addProduct(productData);
+        await addProduct(productData);
 
         closeAddModal();
 
@@ -164,14 +162,16 @@ function ExpiryRadar() {
 
     };
 
-    const handleUpdateProduct = (updatedProduct) => {
+    const handleUpdateProduct = async (updatedProduct) => {
 
-        updateProduct({
+        await updateProduct({
             ...editingProduct,
             ...updatedProduct
         });
 
         setEditingProduct(null);
+
+        setSelectedProduct(null);
 
     };
 
@@ -191,15 +191,13 @@ function ExpiryRadar() {
 
     };
 
-    const handleConfirmDelete = () => {
+    const handleConfirmDelete = async (productId) => {
 
-        if (!deletingProduct) {
-            return;
-        }
-
-        deleteProduct(deletingProduct.id);
+        await deleteProduct(productId);
 
         setDeletingProduct(null);
+
+        setSelectedProduct(null);
 
     };
 
@@ -215,12 +213,46 @@ function ExpiryRadar() {
                 onFilterChange={handleFilterChange}
             />
 
-            <RadarProductList
-                filters={filters}
-                onView={handleViewProduct}
-                onEdit={handleEditProduct}
-                onDelete={handleDeleteProduct}
-            />
+            {/* Ürün yüklenme ve hata durumları */}
+
+            {isLoading ? (
+
+                <div
+                    className="product-api-state"
+                    role="status"
+                >
+                    Ürünler yükleniyor...
+                </div>
+
+            ) : error ? (
+
+                <div
+                    className="product-api-error"
+                    role="alert"
+                >
+
+                    <p>{error}</p>
+
+                    <button
+                        type="button"
+                        className="product-modal-submit"
+                        onClick={refreshProducts}
+                    >
+                        Tekrar Dene
+                    </button>
+
+                </div>
+
+            ) : (
+
+                <RadarProductList
+                    filters={filters}
+                    onView={handleViewProduct}
+                    onEdit={handleEditProduct}
+                    onDelete={handleDeleteProduct}
+                />
+
+            )}
 
             {/* Ürün ekleme penceresi */}
 
@@ -249,6 +281,7 @@ function ExpiryRadar() {
             {editingProduct && (
 
                 <EditProductModal
+                    key={editingProduct.id}
                     product={editingProduct}
                     onClose={handleCloseEdit}
                     onSave={handleUpdateProduct}

@@ -1,4 +1,3 @@
-
 import {
     Search,
     SlidersHorizontal,
@@ -7,7 +6,6 @@ import {
 
 function RecipeFilters({
     filters,
-    categories,
     onFilterChange,
     onReset
 }) {
@@ -16,11 +14,11 @@ function RecipeFilters({
         { value: "all", label: "Tümü" },
         {
             value: "can-cook",
-            label: "Hazırlayabileceklerim"
+            label: "Listelenen malzemeler mevcut"
         },
         {
             value: "zero-waste",
-            label: "İsraf Önleyici"
+            label: "SKT Öncelikli"
         },
         {
             value: "quick",
@@ -58,31 +56,6 @@ function RecipeFilters({
                         }
                     />
                 </div>
-
-                <select
-                    className="recipe-select"
-                    aria-label="Tarif kategorisi"
-                    value={filters.category}
-                    onChange={(event) =>
-                        handleChange(
-                            "category",
-                            event.target.value
-                        )
-                    }
-                >
-                    <option value="all">
-                        Tüm Kategoriler
-                    </option>
-
-                    {categories.map((category) => (
-                        <option
-                            key={category}
-                            value={category}
-                        >
-                            {category}
-                        </option>
-                    ))}
-                </select>
 
                 <div className="recipe-sort">
                     <SlidersHorizontal size={18} />
@@ -163,3 +136,4 @@ function RecipeFilters({
 }
 
 export default RecipeFilters;
+

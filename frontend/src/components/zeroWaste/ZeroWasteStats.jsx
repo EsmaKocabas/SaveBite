@@ -1,86 +1,25 @@
+import { CircleAlert, Clock, CalendarX, ChefHat } from "lucide-react";
 
-import {
-    Leaf,
-    Trash2,
-    Clock,
-    TrendingUp
-} from "lucide-react";
-
-function ZeroWasteStats({ stats }) {
-
+function ZeroWasteStats({ stats, recipeCount }) {
     const cards = [
-
-        {
-            title: "Tüketilen Ürünler",
-            value: stats.consumed,
-            description: "Değerlendirdiğin ürünler",
-            icon: Leaf,
-            type: "consumed"
-        },
-
-        {
-            title: "İsraf Edilen Ürünler",
-            value: stats.wasted,
-            description: "İsraf olarak kaydedilenler",
-            icon: Trash2,
-            type: "wasted"
-        },
-
-        {
-            title: "Değerlendirilmeyi Bekleyen",
-            value: stats.atRisk,
-            description: "SKT kontrolü gereken ürünler",
-            icon: Clock,
-            type: "risk"
-        },
-
-        {
-            title: "Gıda Kurtarma Oranı",
-            value: stats.total > 0
-                ? `%${stats.recoveryRate}`
-                : "—",
-            description: "Kaydedilen işlemlere göre",
-            icon: TrendingUp,
-            type: "rate"
-        }
-
+        { title: "Acil Tüketilmeli", value: stats.urgent, description: "0–2 gün kaldı", icon: CircleAlert, type: "urgent" },
+        { title: "SKT Yaklaşıyor", value: stats.warning, description: "3–7 gün kaldı", icon: Clock, type: "warning" },
+        { title: "Süresi Geçmiş", value: stats.expired, description: "Tarif önerilerine dahil edilmez", icon: CalendarX, type: "expired" },
+        { title: "SKT Öncelikli Tarif", value: recipeCount, description: "Malzeme adı eşleşmesine göre", icon: ChefHat, type: "recipes" }
     ];
 
     return (
-
         <section className="zw-stats">
-
-            {cards.map((card) => {
-
-                const Icon = card.icon;
-
-                return (
-
-                    <article
-                        key={card.type}
-                        className={`zw-stat-card ${card.type}`}
-                    >
-
-                        <div className="zw-stat-icon">
-                            <Icon size={24} />
-                        </div>
-
-                        <h3>{card.title}</h3>
-
-                        <strong>{card.value}</strong>
-
-                        <p>{card.description}</p>
-
-                    </article>
-
-                );
-
-            })}
-
+            {cards.map(({ title, value, description, icon: Icon, type }) => (
+                <article key={type} className={`zw-stat-card ${type}`}>
+                    <div className="zw-stat-icon"><Icon size={24} /></div>
+                    <h3>{title}</h3>
+                    <strong>{value}</strong>
+                    <p>{description}</p>
+                </article>
+            ))}
         </section>
-
     );
-
 }
 
 export default ZeroWasteStats;

@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 
 import {
@@ -8,9 +7,8 @@ import {
     Package
 } from "lucide-react";
 
-import {
-    getProductStatus
-} from "../../utils/productUtils";
+import { getProductStatus } from "../../utils/productUtils";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 
 function DeleteProductModal({
     product,
@@ -18,9 +16,23 @@ function DeleteProductModal({
     onConfirm
 }) {
 
+    const {
+        isSubmitting,
+        actionError,
+        execute
+    } = useAsyncAction();
+
     const status = getProductStatus(
         product.expiryDate
     );
+
+    const handleClose = () => {
+
+        if (!isSubmitting) {
+            onClose();
+        }
+
+    };
 
     useEffect(() => {
 
@@ -30,9 +42,14 @@ function DeleteProductModal({
         document.body.style.overflow = "hidden";
 
         const handleKeyDown = (event) => {
-            if (event.key === "Escape") {
+
+            if (
+                event.key === "Escape" &&
+                !isSubmitting
+            ) {
                 onClose();
             }
+
         };
 
         window.addEventListener(
@@ -49,14 +66,15 @@ function DeleteProductModal({
                 "keydown",
                 handleKeyDown
             );
+
         };
 
-    }, [onClose]);
+    }, [onClose, isSubmitting]);
 
     return (
         <div
             className="product-modal-overlay"
-            onClick={onClose}
+            onClick={handleClose}
         >
 
             <div
@@ -65,6 +83,7 @@ function DeleteProductModal({
                 aria-modal="true"
                 aria-labelledby="delete-product-title"
                 aria-describedby="delete-product-description"
+                aria-busy={isSubmitting}
                 onClick={(event) =>
                     event.stopPropagation()
                 }
@@ -93,7 +112,8 @@ function DeleteProductModal({
                     <button
                         type="button"
                         className="product-modal-close"
-                        onClick={onClose}
+                        onClick={handleClose}
+                        disabled={isSubmitting}
                         aria-label="Pencereyi kapat"
                     >
                         <X size={23} />
@@ -165,6 +185,19 @@ function DeleteProductModal({
 
                     </div>
 
+                    {/* API hata mesajı */}
+
+                    {actionError && (
+
+                        <div
+                            className="product-api-error"
+                            role="alert"
+                        >
+                            {actionError}
+                        </div>
+
+                    )}
+
                     {/* Modal butonları */}
 
                     <div className="product-modal-footer">
@@ -172,7 +205,8 @@ function DeleteProductModal({
                         <button
                             type="button"
                             className="product-modal-cancel"
-                            onClick={onClose}
+                            onClick={handleClose}
+                            disabled={isSubmitting}
                             autoFocus
                         >
                             Vazgeç
@@ -181,12 +215,20 @@ function DeleteProductModal({
                         <button
                             type="button"
                             className="delete-product-confirm"
+                            disabled={isSubmitting}
                             onClick={() =>
-                                onConfirm(product.id)
+                                execute(() =>
+                                    onConfirm(product.id)
+                                )
                             }
                         >
+
                             <Trash2 size={19} />
-                            Ürünü Sil
+
+                            {isSubmitting
+                                ? "Siliniyor..."
+                                : "Ürünü Sil"}
+
                         </button>
 
                     </div>

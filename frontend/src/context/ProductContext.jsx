@@ -1,106 +1,158 @@
-
 import {
     createContext,
     useContext,
     useState,
-    useEffect
+    useEffect,
+    useMemo
 } from "react";
 
-import { mockProducts } from "../data/mockProducts";
+import { useAuth } from "./AuthContext";
+import { getProductStatuses } from "../services/productStatusService";
 
 import {
-    calculateProductStats,
-    getProductStatus
+    getProducts,
+    createProduct,
+    editProduct,
+    removeProduct
+} from "../services/productService";
+
+import {
+    calculateProductStats
 } from "../utils/productUtils";
 
 const ProductContext = createContext(null);
 
-const STORAGE_KEY = "savebite-inventory";
-
-// Kaydedilen verileri yükleme
-
-function loadProductData() {
-
-    try {
-
-        const savedData = localStorage.getItem(STORAGE_KEY);
-
-        if (savedData) {
-
-            const parsed = JSON.parse(savedData);
-
-            return {
-
-                products: Array.isArray(parsed.products)
-                    ? parsed.products
-                    : mockProducts,
-
-                wasteHistory: Array.isArray(parsed.wasteHistory)
-                    ? parsed.wasteHistory.map((record) => ({
-                        ...record,
-                        outcome: record.outcome ?? record.action,
-                        recordedAt: record.recordedAt ?? record.actionDate
-                    }))
-                    : []
-
-            };
-
-        }
-
-    } catch (error) {
-
-        console.error("Kiler verileri okunamadı:", error);
-
-    }
-
-    return {
-        products: mockProducts,
-        wasteHistory: []
-    };
-
-}
-
 export function ProductProvider({ children }) {
 
-    // State yönetimi
+    const { user, isAuthenticated } = useAuth();
 
-    const [inventory, setInventory] =
-        useState(loadProductData);
+    return (
+        <ProductSessionProvider
+            key={user?.id ?? "guest"}
+            userId={user?.id}
+            isAuthenticated={isAuthenticated}
+        >
+            {children}
+        </ProductSessionProvider>
+    );
+}
 
-    const { products, wasteHistory } = inventory;
+function ProductSessionProvider({
+    children,
+    userId,
+    isAuthenticated
+}) {
 
-    const setProducts = (updater) => {
+    const [products, setProducts] = useState([]);
 
-        setInventory((previous) => ({
+    const [isLoading, setIsLoading] = useState(
+        isAuthenticated
+    );
 
-            ...previous,
+    const [error, setError] = useState("");
 
-            products: typeof updater === "function"
-                ? updater(previous.products)
-                : updater
+    const [reloadCount, setReloadCount] = useState(0);
 
-        }));
-
-    };
-
-    // Verileri localStorage içerisinde saklama
+    // Kullanıcıya ait ürünleri getir
 
     useEffect(() => {
 
-        try {
-
-            localStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify(inventory)
-            );
-
-        } catch (error) {
-
-            console.error("Kiler kaydedilemedi:", error);
-
+        if (!isAuthenticated || !userId) {
+            return;
         }
 
-    }, [inventory]);
+        let active = true;
+
+        const loadProducts = async () => {
+
+            try {
+
+                const data = await getProducts();
+
+                if (active) {
+
+                    const ownProducts = data.filter(
+                        (product) =>
+                            product.userId != null &&
+                            String(product.userId) ===
+                            String(userId)
+                    );
+
+                    setProducts(ownProducts);
+
+                    setError("");
+                }
+
+            } catch (requestError) {
+
+                if (active) {
+                    setError(requestError.message);
+                }
+
+            } finally {
+
+                if (active) {
+                    setIsLoading(false);
+                }
+            }
+        };
+
+        loadProducts();
+
+        return () => {
+            active = false;
+        };
+
+    }, [isAuthenticated, userId, reloadCount]);
+
+    // SKT API'si: yalnızca oturum sahibinin ürün ID'leri eşleşir.
+    // Ürün ekleme/düzenleme/silme sonrası otomatik güncellenir.
+    const [statusResult, setStatusResult] = useState(null);
+    const canLoadStatus = isAuthenticated && Boolean(userId) &&
+        !isLoading && !error && products.length > 0;
+
+    useEffect(() => {
+        if (!canLoadStatus) return;
+        const controller = new AbortController();
+
+        getProductStatuses(products, { signal: controller.signal })
+            .then((data) => {
+                if (!controller.signal.aborted) {
+                    setStatusResult({ products, data, error: "" });
+                }
+            })
+            .catch((requestError) => {
+                if (!controller.signal.aborted) {
+                    setStatusResult({
+                        products,
+                        data: new Map(),
+                        error: requestError.message || "SKT durumları alınamadı."
+                    });
+                }
+            });
+
+        return () => controller.abort();
+    }, [canLoadStatus, products]);
+
+    const statusById = useMemo(() =>
+        canLoadStatus && statusResult?.products === products
+            ? statusResult.data : new Map(),
+        [canLoadStatus, statusResult, products]
+    );
+    const statusLoading = canLoadStatus && statusResult?.products !== products;
+    const statusError = canLoadStatus && statusResult?.products === products
+        ? statusResult.error : "";
+
+    // Ürünleri yeniden yükle
+
+    const refreshProducts = () => {
+
+        setIsLoading(true);
+
+        setError("");
+
+        setReloadCount((previous) => previous + 1);
+    };
 
     // Ürün istatistikleri
 
@@ -108,217 +160,87 @@ export function ProductProvider({ children }) {
 
     // Yeni ürün ekleme
 
-    const addProduct = (productData) => {
+    const addProduct = async (productData) => {
 
-        const today = new Date();
+        if (!isAuthenticated || !userId) throw new Error("Oturum açmalısın.");
+        const newProduct = await createProduct(productData);
+        if (newProduct.userId == null || String(newProduct.userId) !== String(userId)) {
+            throw new Error("Ürün sahipliği doğrulanamadı. Kiler verilerini yenile.");
+        }
 
-        const year = today.getFullYear();
-
-        const month = String(
-            today.getMonth() + 1
-        ).padStart(2, "0");
-
-        const day = String(
-            today.getDate()
-        ).padStart(2, "0");
-
-        const newProduct = {
-
-            id: crypto.randomUUID(),
-
-            ...productData,
-
-            addedDate: `${year}-${month}-${day}`,
-
-            image: null
-
-        };
-
-        setProducts((previousProducts) => [
-
+        setProducts((previous) => [
             newProduct,
-
-            ...previousProducts
-
+            ...previous
         ]);
 
         return newProduct;
-
     };
 
     // Ürün güncelleme
 
-    const updateProduct = (updatedProduct) => {
+    const updateProduct = async (updatedProduct) => {
 
-        setProducts((previousProducts) =>
+        if (!isAuthenticated || !products.some((product) => product.id === updatedProduct.id)) {
+            throw new Error("Bu ürün kilerinde bulunmuyor.");
+        }
+        const savedProduct = await editProduct(updatedProduct);
+        if (savedProduct.userId == null || String(savedProduct.userId) !== String(userId)) {
+            throw new Error("Ürün sahipliği doğrulanamadı. Kiler verilerini yenile.");
+        }
 
-            previousProducts.map((product) =>
-
-                product.id === updatedProduct.id
-
-                    ? updatedProduct
-
+        setProducts((previous) =>
+            previous.map((product) =>
+                product.id === savedProduct.id
+                    ? savedProduct
                     : product
-
             )
-
         );
 
+        return savedProduct;
     };
 
     // Ürün silme
 
-    const deleteProduct = (productId) => {
+    const deleteProduct = async (productId) => {
 
-        setProducts((previousProducts) =>
+        if (!isAuthenticated || !products.some((product) => product.id === productId)) {
+            throw new Error("Bu ürün kilerinde bulunmuyor.");
+        }
+        await removeProduct(productId);
 
-            previousProducts.filter((product) =>
-
-                product.id !== productId
-
+        setProducts((previous) =>
+            previous.filter(
+                (product) => product.id !== productId
             )
-
         );
-
     };
 
-    // ID değerine göre ürün bulma
+    // ID ile ürün bulma
 
     const getProductById = (productId) => {
 
         return products.find(
-
             (product) => product.id === productId
-
         );
-
     };
-
-    // Tüketim ve israf işlemlerini kaydetme
-
-    const recordProductOutcome = (
-        productId,
-        outcome,
-        reason = ""
-    ) => {
-
-        if (!["consumed", "wasted"].includes(outcome)) {
-
-            return;
-
-        }
-
-        const recordId = crypto.randomUUID();
-
-        const recordedAt = new Date().toISOString();
-
-        setInventory((previous) => {
-
-            const product = previous.products.find(
-
-                (item) => item.id === productId
-
-            );
-
-            if (!product) {
-
-                return previous;
-
-            }
-
-            const status = getProductStatus(
-                product.expiryDate
-            );
-
-            // SKT geçmiş ürünlerin tüketildi
-            // olarak işaretlenmesini engelle
-
-            if (
-                outcome === "consumed" &&
-                status.type === "expired"
-            ) {
-
-                return previous;
-
-            }
-
-            // İşlem geçmişi kaydı
-
-            const record = {
-
-                id: recordId,
-
-                productId: product.id,
-
-                name: product.name,
-
-                category: product.category,
-
-                quantity: product.quantity,
-
-                unit: product.unit,
-
-                expiryDate: product.expiryDate,
-
-                outcome,
-
-                reason,
-
-                recordedAt
-
-            };
-
-            // Ürünü kilerden kaldır
-            // ve işlem geçmişine ekle
-
-            return {
-
-                products: previous.products.filter(
-
-                    (item) => item.id !== productId
-
-                ),
-
-                wasteHistory: [
-
-                    record,
-
-                    ...previous.wasteHistory
-
-                ]
-
-            };
-
-        });
-
-    };
-
-    // Context değerlerini paylaşma
 
     return (
 
         <ProductContext.Provider
-
             value={{
-
                 products,
-
                 stats,
-
+                isLoading,
+                error,
+                refreshProducts,
+                statusById,
+                statusLoading,
+                statusError,
                 addProduct,
-
                 updateProduct,
-
                 deleteProduct,
-
-                getProductById,
-
-                wasteHistory,
-
-                recordProductOutcome
-
+                getProductById
             }}
-
         >
 
             {children}
@@ -326,10 +248,7 @@ export function ProductProvider({ children }) {
         </ProductContext.Provider>
 
     );
-
 }
-
-// Context kullanım hook'u
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useProducts() {
@@ -341,9 +260,7 @@ export function useProducts() {
         throw new Error(
             "useProducts, ProductProvider içerisinde kullanılmalıdır."
         );
-
     }
 
     return context;
-
 }

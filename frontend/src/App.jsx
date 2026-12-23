@@ -1,4 +1,3 @@
-
 import { lazy, Suspense } from "react";
 
 import {
@@ -48,10 +47,6 @@ const Register = lazy(() =>
   import("./pages/Register")
 );
 
-const ForgotPassword = lazy(() =>
-  import("./pages/ForgotPassword")
-);
-
 // Sayfa yüklenirken gösterilecek bileşen
 
 function PageLoader() {
@@ -99,11 +94,6 @@ function App() {
             <Route
               path="/register"
               element={<Register />}
-            />
-
-            <Route
-              path="/forgot-password"
-              element={<ForgotPassword />}
             />
 
           </Route>

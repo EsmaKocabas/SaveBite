@@ -6,7 +6,6 @@ import {
     Mail,
     ArrowRight,
     CircleAlert,
-    Info,
     LoaderCircle
 } from "lucide-react";
 
@@ -83,7 +82,8 @@ function RegisterForm() {
 
             await register({
                 fullName: values.fullName,
-                email: values.email
+                email: values.email,
+                password: values.password
             });
 
             navigate("/", {
@@ -107,18 +107,6 @@ function RegisterForm() {
                 onSubmit={handleSubmit}
                 noValidate
             >
-
-                <div className="auth-alert auth-alert-info">
-
-                    <Info size={20} />
-
-                    <span>
-                        Demo kayıt işlemi kalıcı bir kullanıcı
-                        hesabı oluşturmaz. Gerçek kayıt sistemi
-                        backend aşamasında aktif olacaktır.
-                    </span>
-
-                </div>
 
                 {formError && (
 

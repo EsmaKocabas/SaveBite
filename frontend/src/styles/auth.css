@@ -472,54 +472,6 @@
 }
 
 /* ========================================
-   DEMO ACCOUNT
-======================================== */
-
-.auth-demo-box {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 9px;
-    padding: 15px;
-    border: 1px dashed #c9d9c5;
-    border-radius: 10px;
-    background: #f8faf6;
-}
-
-.auth-demo-box strong {
-    color: #245c46;
-    font-size: 13px;
-}
-
-.auth-demo-box p {
-    margin: 0;
-    color: #68766d;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.auth-demo-button {
-    padding: 8px 12px;
-    border: 1px solid #d6e3d0;
-    border-radius: 7px;
-    background: #e6eee3;
-    color: #245c46;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.auth-demo-button:hover:not(:disabled) {
-    background: #d5e5ce;
-}
-
-.auth-demo-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-/* ========================================
    PAGE NAVIGATION
 ======================================== */
 
