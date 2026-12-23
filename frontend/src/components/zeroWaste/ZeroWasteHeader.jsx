@@ -1,4 +1,3 @@
-
 import { Leaf, Sprout } from "lucide-react";
 
 function ZeroWasteHeader() {
@@ -26,10 +25,9 @@ function ZeroWasteHeader() {
                     </h2>
 
                     <p>
-                        Her değerlendirdiğin ürünle
-                        gıda israfını azaltmaya katkı sağla.
-                        Mutfaktaki sürdürülebilirlik
-                        yolculuğunu takip et.
+                        Son tüketim tarihi yaklaşan ürünleri
+                        takip et ve kilerindeki malzemelere
+                        uygun tarifleri keşfet.
                     </p>
 
                 </div>

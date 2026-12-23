@@ -1,6 +1,5 @@
-
 import { useEffect, useState } from "react";
-
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 import {
     X,
     Pencil,
@@ -44,11 +43,16 @@ function EditProductModal({
         category: product.category,
         quantity: String(product.quantity),
         unit: product.unit,
-        expiryDate: product.expiryDate,
-        notes: product.notes || ""
+        expiryDate: product.expiryDate
     });
 
     const [errors, setErrors] = useState({});
+
+    const { isSubmitting, actionError, execute } = useAsyncAction();
+
+    const handleClose = () => {
+        if (!isSubmitting) onClose();
+    };
 
     const status = getProductStatus(
         product.expiryDate
@@ -62,7 +66,7 @@ function EditProductModal({
         document.body.style.overflow = "hidden";
 
         const handleKeyDown = (event) => {
-            if (event.key === "Escape") {
+            if (event.key === "Escape" && !isSubmitting) {
                 onClose();
             }
         };
@@ -82,7 +86,7 @@ function EditProductModal({
             );
         };
 
-    }, [onClose]);
+    }, [onClose, isSubmitting]);
 
     const handleChange = (event) => {
 
@@ -137,29 +141,28 @@ function EditProductModal({
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
 
         event.preventDefault();
 
-        if (!validateForm()) {
+        if (isSubmitting || !validateForm()) {
             return;
         }
 
-        onSave({
+        await execute(() => onSave({
             ...product,
             name: form.name.trim(),
             category: form.category,
             quantity: Number(form.quantity),
             unit: form.unit,
-            expiryDate: form.expiryDate,
-            notes: form.notes.trim()
-        });
+            expiryDate: form.expiryDate
+        }));
     };
 
     return (
         <div
             className="product-modal-overlay"
-            onClick={onClose}
+            onClick={handleClose}
         >
 
             <div
@@ -195,7 +198,8 @@ function EditProductModal({
                     <button
                         type="button"
                         className="product-modal-close"
-                        onClick={onClose}
+                        onClick={handleClose}
+                        disabled={isSubmitting}
                         aria-label="Pencereyi kapat"
                     >
                         <X size={23} />
@@ -208,6 +212,12 @@ function EditProductModal({
                     onSubmit={handleSubmit}
                     noValidate
                 >
+
+                    {actionError && (
+                        <div className="product-api-error" role="alert">
+                            {actionError}
+                        </div>
+                    )}
 
                     {/* Mevcut ürün önizlemesi */}
 
@@ -407,27 +417,6 @@ function EditProductModal({
 
                     </div>
 
-                    {/* Notlar */}
-
-                    <div className="product-form-group">
-
-                        <label htmlFor="edit-product-notes">
-                            Notlar
-                            <small> (İsteğe bağlı)</small>
-                        </label>
-
-                        <textarea
-                            id="edit-product-notes"
-                            name="notes"
-                            rows={3}
-                            placeholder="Ürün hakkında ek bilgiler..."
-                            value={form.notes}
-                            onChange={handleChange}
-                            maxLength={500}
-                        />
-
-                    </div>
-
                     <div className="product-form-info">
 
                         <Info size={19} />
@@ -447,7 +436,8 @@ function EditProductModal({
                         <button
                             type="button"
                             className="product-modal-cancel"
-                            onClick={onClose}
+                            disabled={isSubmitting}
+                            onClick={handleClose}
                         >
                             Vazgeç
                         </button>
@@ -455,9 +445,10 @@ function EditProductModal({
                         <button
                             type="submit"
                             className="product-modal-submit"
+                            disabled={isSubmitting}
                         >
                             <Save size={19} />
-                            Değişiklikleri Kaydet
+                            {isSubmitting ? "Kaydediliyor..." : "Değişiklikleri Kaydet"}
                         </button>
 
                     </div>

@@ -1,26 +1,25 @@
-
 import { BookOpen, CircleCheck, Leaf } from "lucide-react";
 
-function RecipeStats({ stats }) {
+function RecipeStats({ stats, recipesReady, productsReady }) {
 
     const cards = [
         {
             title: "Toplam Tarif",
-            value: stats.total,
+            value: recipesReady ? stats.total : "—",
             description: "Keşfedebileceğin tarifler",
             icon: BookOpen,
             type: "total"
         },
         {
-            title: "Hazırlayabileceklerin",
-            value: stats.canCook,
-            description: "Ana malzemeleri kilerinde",
+            title: "Listelenen Malzemeleri Mevcut",
+            value: recipesReady && productsReady ? stats.canCook : "—",
+            description: "Malzeme adları eşleşiyor",
             icon: CircleCheck,
             type: "available"
         },
         {
-            title: "İsraf Önleyici",
-            value: stats.preventsWaste,
+            title: "SKT Öncelikli Eşleşmeler",
+            value: recipesReady && productsReady ? stats.preventsWaste : "—",
             description: "SKT yaklaşan malzemelerle",
             icon: Leaf,
             type: "waste"

@@ -1,130 +1,139 @@
-
 import {
     createContext,
     useContext,
-    useState
+    useState,
+    useEffect
 } from "react";
 
 import {
-    getStoredUser,
-    saveUserSession,
-    clearUserSession,
     loginUser,
     registerUser,
-    requestPasswordReset
+    getCurrentUser,
+    getAccessToken,
+    saveUserSession,
+    clearUserSession
 } from "../services/authService";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
 
-    const [user, setUser] = useState(getStoredUser);
+    const [user, setUser] = useState(null);
 
     const [isLoading, setIsLoading] = useState(false);
 
+    const [isInitializing, setIsInitializing] = useState(true);
+
     const isAuthenticated = Boolean(user);
 
-    // Giriş yap
+    // Sayfa yenilendiğinde oturumu doğrula
 
-    const login = async (credentials, remember = false) => {
+    useEffect(() => {
+        let active = true;
+
+        const initializeAuth = async () => {
+            try {
+                const token = getAccessToken();
+
+                if (!token) return;
+
+                const currentUser = await getCurrentUser();
+
+                if (active) {
+                    setUser(currentUser);
+                }
+
+            } catch (error) {
+
+                if (active) {
+                    if ([401, 403, 404].includes(error.status)) {
+                        clearUserSession();
+                    }
+
+                    setUser(null);
+                }
+
+            } finally {
+
+                if (active) {
+                    setIsInitializing(false);
+                }
+            }
+        };
+
+        initializeAuth();
+
+        return () => {
+            active = false;
+        };
+
+    }, []);
+
+    // Gerçek giriş işlemi
+
+    const login = async (values, remember = false) => {
 
         setIsLoading(true);
 
         try {
+            const result = await loginUser(values);
 
-            const authenticatedUser = await loginUser(
-                credentials
-            );
+            saveUserSession(result.token, remember);
 
-            saveUserSession(
-                authenticatedUser,
-                remember
-            );
+            setUser(result.user);
 
-            setUser(authenticatedUser);
-
-            return authenticatedUser;
+            return result.user;
 
         } finally {
-
             setIsLoading(false);
-
         }
-
     };
 
-    // Demo kayıt işlemi
+    // Gerçek kayıt işlemi
 
     const register = async (values) => {
 
         setIsLoading(true);
 
         try {
+            const result = await registerUser(values);
 
-            const newUser = await registerUser(values);
+            saveUserSession(result.token, false);
 
-            saveUserSession(newUser, false);
+            setUser(result.user);
 
-            setUser(newUser);
-
-            return newUser;
+            return result.user;
 
         } finally {
-
             setIsLoading(false);
-
         }
-
     };
 
-    // Çıkış yap
+    // Çıkış işlemi
 
     const logout = () => {
 
         clearUserSession();
 
         setUser(null);
-
     };
 
-    // Şifre sıfırlama isteği
-
-    const forgotPassword = async (email) => {
-
-        setIsLoading(true);
-
-        try {
-
-            return await requestPasswordReset(email);
-
-        } finally {
-
-            setIsLoading(false);
-
-        }
-
-    };
 
     return (
-
         <AuthContext.Provider
             value={{
                 user,
                 isAuthenticated,
                 isLoading,
+                isInitializing,
                 login,
                 register,
-                logout,
-                forgotPassword
+                logout
             }}
         >
-
             {children}
-
         </AuthContext.Provider>
-
     );
-
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -133,13 +142,10 @@ export function useAuth() {
     const context = useContext(AuthContext);
 
     if (!context) {
-
         throw new Error(
             "useAuth, AuthProvider içerisinde kullanılmalıdır."
         );
-
     }
 
     return context;
-
 }

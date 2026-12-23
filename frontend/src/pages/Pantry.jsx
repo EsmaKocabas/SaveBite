@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import PantryHeader from "../components/pantry/PantryHeader";
@@ -31,6 +30,9 @@ function Pantry() {
     const {
         products,
         stats,
+        isLoading,
+        error,
+        refreshProducts,
         addProduct,
         updateProduct,
         deleteProduct
@@ -71,17 +73,20 @@ function Pantry() {
             ...previousFilters,
             [name]: value
         }));
+
     };
 
     const handleResetFilters = () => {
+
         setFilters(initialFilters);
+
     };
 
     // Yeni ürün ekleme
 
-    const handleAddProduct = (productData) => {
+    const handleAddProduct = async (productData) => {
 
-        addProduct(productData);
+        await addProduct(productData);
 
         setFilters({
             ...initialFilters,
@@ -89,48 +94,59 @@ function Pantry() {
         });
 
         closeAddModal();
+
     };
 
     // Ürün düzenleme penceresini açma
 
     const handleEditProduct = (product) => {
+
         setEditingProduct(product);
+
     };
 
     // Ürün düzenleme penceresini kapatma
 
     const handleCloseEditModal = () => {
+
         setEditingProduct(null);
+
     };
 
     // Düzenlenen ürünü kaydetme
 
-    const handleUpdateProduct = (updatedProduct) => {
+    const handleUpdateProduct = async (updatedProduct) => {
 
-        updateProduct(updatedProduct);
+        await updateProduct(updatedProduct);
 
         setEditingProduct(null);
+
     };
 
     // Ürün silme penceresini açma
 
     const handleDeleteProduct = (product) => {
+
         setDeletingProduct(product);
+
     };
 
     // Ürün silme penceresini kapatma
 
     const handleCloseDeleteModal = () => {
+
         setDeletingProduct(null);
+
     };
 
     // Ürün silme işlemini onaylama
 
-    const handleConfirmDelete = (productId) => {
+    const handleConfirmDelete = async (productId) => {
 
-        deleteProduct(productId);
+        await deleteProduct(productId);
 
         setDeletingProduct(null);
+
     };
 
     return (
@@ -146,35 +162,81 @@ function Pantry() {
                 onResetFilters={handleResetFilters}
             />
 
-            <ProductGrid
-                products={filteredProducts}
-                onEdit={handleEditProduct}
-                onDelete={handleDeleteProduct}
-                onResetFilters={handleResetFilters}
-            />
+            {/* Ürün yüklenme ve hata durumları */}
+
+            {isLoading ? (
+
+                <div
+                    className="product-api-state"
+                    role="status"
+                >
+                    Ürünler yükleniyor...
+                </div>
+
+            ) : error ? (
+
+                <div
+                    className="product-api-error"
+                    role="alert"
+                >
+
+                    <p>{error}</p>
+
+                    <button
+                        type="button"
+                        className="product-modal-submit"
+                        onClick={refreshProducts}
+                    >
+                        Tekrar Dene
+                    </button>
+
+                </div>
+
+            ) : (
+
+                <ProductGrid
+                    products={filteredProducts}
+                    onEdit={handleEditProduct}
+                    onDelete={handleDeleteProduct}
+                    onResetFilters={handleResetFilters}
+                />
+
+            )}
+
+            {/* Ürün ekleme penceresi */}
 
             {isAddModalOpen && (
+
                 <AddProductModal
                     onClose={closeAddModal}
                     onSave={handleAddProduct}
                 />
+
             )}
 
+            {/* Ürün düzenleme penceresi */}
+
             {editingProduct && (
+
                 <EditProductModal
                     key={editingProduct.id}
                     product={editingProduct}
                     onClose={handleCloseEditModal}
                     onSave={handleUpdateProduct}
                 />
+
             )}
 
+            {/* Ürün silme penceresi */}
+
             {deletingProduct && (
+
                 <DeleteProductModal
                     product={deletingProduct}
                     onClose={handleCloseDeleteModal}
                     onConfirm={handleConfirmDelete}
                 />
+
             )}
 
         </div>

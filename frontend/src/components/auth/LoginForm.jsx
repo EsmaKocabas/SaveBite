@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -57,18 +56,7 @@ function LoginForm() {
 
     };
 
-    const handleDemoFill = () => {
 
-        setValues({
-            email: "demo@savebite.com",
-            password: "SaveBite123!"
-        });
-
-        setErrors({});
-
-        setFormError("");
-
-    };
 
     const handleSubmit = async (event) => {
 
@@ -205,13 +193,6 @@ function LoginForm() {
 
                     </label>
 
-                    <Link
-                        to="/forgot-password"
-                        className="auth-link"
-                    >
-                        Şifremi unuttum
-                    </Link>
-
                 </div>
 
                 <button
@@ -241,25 +222,7 @@ function LoginForm() {
 
                 </button>
 
-                <div className="auth-demo-box">
 
-                    <strong>Demo hesap</strong>
-
-                    <p>
-                        Backend bağlantısı tamamlanana kadar
-                        demo hesabıyla uygulamayı test edebilirsin.
-                    </p>
-
-                    <button
-                        type="button"
-                        className="auth-demo-button"
-                        onClick={handleDemoFill}
-                        disabled={isLoading}
-                    >
-                        Demo Bilgilerini Doldur
-                    </button>
-
-                </div>
 
             </form>
 

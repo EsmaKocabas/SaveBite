@@ -961,3 +961,75 @@
     }
 
 }
+
+/* API bağlantısı: bekleme, hata ve sayfalama */
+.recipe-data-state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid #dce6d8;
+    border-radius: 12px;
+    background: #f5f8f2;
+    color: #365c48;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.recipe-data-state[role="alert"] {
+    border-color: #f0c5c0;
+    background: #fff7f5;
+    color: #9c3427;
+}
+
+.recipe-source-note {
+    color: #68766d;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.recipe-card-content h3,
+.recipe-ingredient-name strong,
+.dashboard-recipe-content h3 {
+    overflow-wrap: anywhere;
+}
+
+.recipe-card-description {
+    overflow-wrap: anywhere;
+}
+
+.recipe-ingredient>span {
+    text-align: right;
+    flex-shrink: 0;
+    max-width: 42%;
+}
+
+.recipe-instructions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.recipe-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 8px 0;
+    color: #365c48;
+}
+
+.recipe-pagination button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.recipe-pagination button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}

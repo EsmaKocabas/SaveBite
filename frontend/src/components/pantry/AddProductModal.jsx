@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import { useAsyncAction } from "../../hooks/useAsyncAction";
 import {
     X,
     Plus,
@@ -12,8 +12,7 @@ const initialForm = {
     category: "",
     quantity: "",
     unit: "g",
-    expiryDate: "",
-    notes: ""
+    expiryDate: ""
 };
 
 const categories = [
@@ -40,6 +39,17 @@ function AddProductModal({ onClose, onSave }) {
 
     const [form, setForm] = useState(initialForm);
     const [errors, setErrors] = useState({});
+    const {
+        isSubmitting,
+        actionError,
+        execute
+    } = useAsyncAction();
+
+    const handleClose = () => {
+        if (!isSubmitting) {
+            onClose();
+        }
+    };
 
     useEffect(() => {
         const previousOverflow =
@@ -48,7 +58,7 @@ function AddProductModal({ onClose, onSave }) {
         document.body.style.overflow = "hidden";
 
         const handleKeyDown = (event) => {
-            if (event.key === "Escape") {
+            if (event.key === "Escape" && !isSubmitting) {
                 onClose();
             }
         };
@@ -67,7 +77,7 @@ function AddProductModal({ onClose, onSave }) {
                 handleKeyDown
             );
         };
-    }, [onClose]);
+    }, [onClose, isSubmitting]);
 
     const handleChange = (event) => {
 
@@ -122,28 +132,29 @@ function AddProductModal({ onClose, onSave }) {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
 
         event.preventDefault();
 
-        if (!validateForm()) {
+        if (isSubmitting || !validateForm()) {
             return;
         }
 
-        onSave({
-            name: form.name.trim(),
-            category: form.category,
-            quantity: Number(form.quantity),
-            unit: form.unit,
-            expiryDate: form.expiryDate,
-            notes: form.notes.trim()
-        });
+        await execute(() =>
+            onSave({
+                name: form.name.trim(),
+                category: form.category,
+                quantity: Number(form.quantity),
+                unit: form.unit,
+                expiryDate: form.expiryDate
+            })
+        );
     };
 
     return (
         <div
             className="product-modal-overlay"
-            onClick={onClose}
+            onClick={handleClose}
         >
 
             <div
@@ -177,7 +188,8 @@ function AddProductModal({ onClose, onSave }) {
                     <button
                         type="button"
                         className="product-modal-close"
-                        onClick={onClose}
+                        onClick={handleClose}
+                        disabled={isSubmitting}
                         aria-label="Pencereyi kapat"
                     >
                         <X size={23} />
@@ -192,6 +204,14 @@ function AddProductModal({ onClose, onSave }) {
                     onSubmit={handleSubmit}
                     noValidate
                 >
+                    {actionError && (
+                        <div
+                            className="product-api-error"
+                            role="alert"
+                        >
+                            {actionError}
+                        </div>
+                    )}
 
                     <div className="product-form-group">
 
@@ -346,27 +366,6 @@ function AddProductModal({ onClose, onSave }) {
 
                     </div>
 
-                    {/* Notlar */}
-
-                    <div className="product-form-group">
-
-                        <label htmlFor="product-notes">
-                            Notlar
-                            <small> (İsteğe bağlı)</small>
-                        </label>
-
-                        <textarea
-                            id="product-notes"
-                            name="notes"
-                            rows={3}
-                            placeholder="Ürün hakkında ek bilgiler..."
-                            value={form.notes}
-                            onChange={handleChange}
-                            maxLength={500}
-                        />
-
-                    </div>
-
                     <div className="product-form-info">
 
                         <Info size={19} />
@@ -386,7 +385,8 @@ function AddProductModal({ onClose, onSave }) {
                         <button
                             type="button"
                             className="product-modal-cancel"
-                            onClick={onClose}
+                            disabled={isSubmitting}
+                            onClick={handleClose}
                         >
                             Vazgeç
                         </button>
@@ -394,9 +394,13 @@ function AddProductModal({ onClose, onSave }) {
                         <button
                             type="submit"
                             className="product-modal-submit"
+                            disabled={isSubmitting}
                         >
                             <Plus size={19} />
-                            Ürünü Ekle
+
+                            {isSubmitting
+                                ? "Ürün ekleniyor..."
+                                : "Ürünü Ekle"}
                         </button>
 
                     </div>

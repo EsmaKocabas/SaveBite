@@ -1,185 +1,115 @@
-
-import { useState } from "react";
-
-import { Link } from "react-router-dom";
-
-import { Package, ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Package, ArrowRight, ChefHat } from "lucide-react";
 
 import ZeroWasteHeader from "../components/zeroWaste/ZeroWasteHeader";
-
 import ZeroWasteStats from "../components/zeroWaste/ZeroWasteStats";
-
-import WasteChart from "../components/zeroWaste/WasteChart";
-
 import AtRiskProducts from "../components/zeroWaste/AtRiskProducts";
-
-import WasteActionModal from "../components/zeroWaste/WasteActionModal";
-
-import WasteHistory from "../components/zeroWaste/WasteHistory";
-
 import WasteTips from "../components/zeroWaste/WasteTips";
+import RecipeCard from "../components/recipes/RecipeCard";
+import RecipeLoadNotice from "../components/recipes/RecipeLoadNotice";
 
 import { useProducts } from "../context/ProductContext";
+import { useRecipes } from "../context/RecipeContext";
 
-import {
-    getAtRiskProducts,
-    calculateWasteStats
-} from "../utils/wasteUtils";
+import { getRiskOverview } from "../utils/riskUtils";
+import { filterRecipes } from "../utils/recipeUtils";
 
+import "../styles/pantry.css";
+import "../styles/recipes.css";
 import "../styles/zeroWaste.css";
 
 function ZeroWaste() {
-
+    const navigate = useNavigate();
     const {
-        products,
-        wasteHistory,
-        recordProductOutcome
+        products, isLoading, error, refreshProducts,
+        statusById, statusLoading, statusError
     } = useProducts();
+    const {
+        recipes, stats: recipeStats, productsReady,
+        isLoading: recipesLoading, error: recipesError
+    } = useRecipes();
 
-    const [selectedAction, setSelectedAction] =
-        useState(null);
-
-    const [successMessage, setSuccessMessage] =
-        useState("");
-
-    const stats = calculateWasteStats(
-        products,
-        wasteHistory
-    );
-
-    const atRiskProducts = getAtRiskProducts(
-        products
-    );
-
-    const handleAction = (product, outcome) => {
-
-        setSelectedAction({
-            product,
-            outcome
-        });
-
-        setSuccessMessage("");
-
-    };
-
-    const handleCloseModal = () => {
-
-        setSelectedAction(null);
-
-    };
-
-    const handleConfirmAction = (
-        productId,
-        outcome,
-        reason
-    ) => {
-
-        const product = products.find(
-            (item) => item.id === productId
-        );
-
-        if (!product) {
-
-            setSelectedAction(null);
-
-            return;
-
-        }
-
-        recordProductOutcome(
-            productId,
-            outcome,
-            reason
-        );
-
-        setSelectedAction(null);
-
-        setSuccessMessage(
-
-            outcome === "consumed"
-
-                ? `${product.name} tüketildi olarak kaydedildi.`
-
-                : `${product.name} israf olarak kaydedildi.`
-
-        );
-
-    };
+    const { stats, atRisk } = getRiskOverview(products, statusById);
+    const recipeReady = !recipesLoading && !recipesError && productsReady;
+    const recommendations = filterRecipes(recipes, {
+        search: "", type: "zero-waste", sort: "priority"
+    }).slice(0, 3);
 
     return (
-
         <div className="zw-page">
-
             <ZeroWasteHeader />
 
-            <ZeroWasteStats stats={stats} />
-
-            {successMessage && (
-
-                <div
-                    className="zw-success-message"
-                    role="status"
-                >
-
-                    <span>{successMessage}</span>
-
-                    <button
-                        type="button"
-                        onClick={() => setSuccessMessage("")}
-                    >
-                        Kapat
-                    </button>
-
+            {isLoading ? (
+                <div className="product-api-state" role="status">Ürünler yükleniyor...</div>
+            ) : error ? (
+                <div className="product-api-error" role="alert">
+                    <p>{error}</p>
+                    <button type="button" className="product-modal-submit" onClick={refreshProducts}>Tekrar Dene</button>
                 </div>
+            ) : (
+                <>
+                    {statusLoading && <div className="product-api-state" role="status">SKT durumları güncelleniyor...</div>}
+                    {statusError && (
+                        <div className="recipe-data-state" role="alert">
+                            <span>SKT servisi alınamadı. Tarihler kiler verilerine göre gösteriliyor.</span>
+                            <button type="button" className="recipe-secondary-button" onClick={refreshProducts}>Tekrar Dene</button>
+                        </div>
+                    )}
 
+                    <ZeroWasteStats
+                        stats={stats}
+                        recipeCount={recipeReady ? recipeStats.preventsWaste : "—"}
+                    />
+                    <AtRiskProducts products={atRisk} />
+                </>
             )}
 
-            <WasteChart stats={stats} />
-
-            <AtRiskProducts
-                products={atRiskProducts}
-                onAction={handleAction}
-            />
-
-            <WasteHistory history={wasteHistory} />
+            <section className="zw-panel">
+                <div className="zw-panel-header">
+                    <div>
+                        <h2>SKT Öncelikli Tarif Önerileri</h2>
+                        <p>Kilerindeki tarihi yaklaşan ürünlerle eşleşen gerçek tarifler.</p>
+                    </div>
+                    <Link to="/recipes?type=zero-waste" className="zw-text-link">
+                        Tümünü Gör <ArrowRight size={18} />
+                    </Link>
+                </div>
+                <RecipeLoadNotice />
+                {recipeReady && (
+                    recommendations.length ? (
+                        <>
+                            <p className="recipe-source-note">
+                                Öncelik puanı: acil +50, yaklaşan +20, taze +5; iki acil eşleşmede +30 bonus. Uyum yalnızca listelenen malzeme adlarına dayanır.
+                            </p>
+                            <div className="recipe-grid zw-recipe-grid">
+                                {recommendations.map((recipe) => (
+                                    <RecipeCard
+                                        key={recipe.id}
+                                        recipe={recipe}
+                                        onView={(item) => navigate(`/recipes?type=zero-waste&recipe=${encodeURIComponent(item.id)}`)}
+                                    />
+                                ))}
+                            </div>
+                        </>
+                    ) : (
+                        <div className="zw-empty">
+                            <ChefHat size={42} />
+                            <h3>Şu an SKT öncelikli eşleşme bulunmuyor</h3>
+                            <p>Kilerindeki ürünler güncellendikçe öneriler değişir.</p>
+                        </div>
+                    )
+                )}
+            </section>
 
             <WasteTips />
 
             <div className="zw-bottom-navigation">
-
-                <Link
-                    to="/pantry"
-                    className="zw-button zw-secondary-button"
-                >
-
-                    <Package size={19} />
-
-                    Kilerime Git
-
-                    <ArrowRight size={18} />
-
+                <Link to="/pantry" className="zw-button zw-secondary-button">
+                    <Package size={19} /> Kilerime Git <ArrowRight size={18} />
                 </Link>
-
             </div>
-
-            {selectedAction && (
-
-                <WasteActionModal
-                    key={
-                        `${selectedAction.product.id}-${selectedAction.outcome}`
-                    }
-                    product={selectedAction.product}
-                    outcome={selectedAction.outcome}
-                    onClose={handleCloseModal}
-                    onConfirm={handleConfirmAction}
-                />
-
-            )}
-
         </div>
-
     );
-
 }
 
 export default ZeroWaste;

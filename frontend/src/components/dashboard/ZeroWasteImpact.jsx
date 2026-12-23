@@ -1,4 +1,3 @@
-
 import {
     Leaf,
     ArrowRight,
@@ -11,42 +10,22 @@ import { Link } from "react-router-dom";
 
 import { useProducts } from "../../context/ProductContext";
 
-import { calculateWasteStats } from "../../utils/wasteUtils";
-
-import { mockRecipes } from "../../data/mockRecipes";
-
-import { enrichRecipes } from "../../utils/recipeUtils";
+import { useRecipes } from "../../context/RecipeContext";
+import { getRiskOverview } from "../../utils/riskUtils";
 
 function ZeroWasteImpact() {
 
-    // Kilerdeki ürünleri ve işlem geçmişini al
+    const { products, statusById, statusLoading, isLoading: productLoading, error: productError } = useProducts();
+    const { stats: productStats } = getRiskOverview(products, statusById);
+    const { stats, isLoading, error, productsReady } = useRecipes();
 
-    const {
-        products,
-        wasteHistory
-    } = useProducts();
+    const priorityCount = productLoading || productError || statusLoading
+        ? "—"
+        : productStats.urgent + productStats.warning;
 
-    // Sıfır atık istatistiklerini hesapla
-
-    const wasteStats = calculateWasteStats(
-        products,
-        wasteHistory
-    );
-
-    // Değerlendirilmeyi bekleyen ürün sayısı
-
-    const priorityCount = wasteStats.atRisk;
-
-    // İsraf önleyici tarif sayısı
-
-    const recommendedRecipeCount = enrichRecipes(
-        mockRecipes,
-        products
-    ).filter(
-
-        (recipe) => recipe.preventsWaste
-
-    ).length;
+    const recommendedRecipeCount = isLoading || error || !productsReady
+        ? "—"
+        : stats.preventsWaste;
 
     return (
 
@@ -120,7 +99,7 @@ function ZeroWasteImpact() {
 
                         <p>
 
-                            Değerlendirilmeyi bekliyor
+                            SKT yaklaşan ürünler
 
                         </p>
 
@@ -140,7 +119,7 @@ function ZeroWasteImpact() {
 
                         <span>
 
-                            Önerilen Tarifler
+                            SKT Öncelikli Tarifler
 
                         </span>
 
@@ -152,7 +131,7 @@ function ZeroWasteImpact() {
 
                         <p>
 
-                            İsrafı azaltmaya yardımcı
+                            Listelenen malzeme eşleşmeleri
 
                         </p>
 
